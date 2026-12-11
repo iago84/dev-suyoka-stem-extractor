@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SUYOKA Stem Extractor</title>
+  <link rel="stylesheet" href="../../_shared/design-system.css">
+  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header class="sy-app-bar" role="banner">
+    <div class="sy-app-bar-brand" aria-label="SUYOKA Stem Extractor">
+      <span class="sy-app-bar-brand-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3v18M3 12h18M7 7l10 10M17 7L7 17"/>
+        </svg>
+      </span>
+      <span>Stem Extractor</span>
+    </div>
+    <div class="sy-app-bar-actions">
+      <button class="sy-btn sy-btn-ghost sy-btn-sm" onclick="toggleTheme()" aria-label="Toggle theme" title="Toggle theme (⌘/Ctrl+T)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42-1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+        </svg>
+      </button>
+      <div class="sy-app-bar-divider" aria-hidden="true"></div>
+      <div class="sy-window-controls" role="group" aria-label="Window controls">
+        <button class="sy-win-btn" onclick="window.suyoka.app.minimize()" aria-label="Minimize">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12h14"/></svg>
+        </button>
+        <button class="sy-win-btn" onclick="window.suyoka.app.maximize()" aria-label="Maximize">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
+        </button>
+        <button class="sy-win-btn sy-win-btn-close" onclick="window.suyoka.app.close()" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M6 18L18 6"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content" role="main">
+    <div class="sy-container">
+      <section class="hero-section" aria-labelledby="hero-title">
+        <div class="hero-content">
+          <h1 id="hero-title" class="sy-animate-fade-up">AI Stem Separation</h1>
+          <p class="hero-subtitle sy-animate-fade-up sy-stagger-1">Extract vocals, drums, bass, and instruments from any audio or video file</p>
+          <div class="hero-badges sy-animate-fade-up sy-stagger-2">
+            <span class="sy-badge sy-badge-primary">Demucs HTDemucs</span>
+            <span class="sy-badge sy-badge-success">Audio Separator</span>
+            <span class="sy-badge sy-badge-neutral">FFmpeg Fallback</span>
+            <span class="sy-badge sy-badge-info">MP3 · WAV · FLAC</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="app-layout">
+        <div class="controls-panel">
+          <div class="sy-card sy-glass">
+            <div class="card-header">
+              <h2 class="card-title">New Extraction</h2>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Input File</label>
+              <div class="sy-file-dropzone sy-panel" id="dropZone" role="region" aria-label="File drop zone" tabindex="0">
+                <div class="drop-content" id="dropContent">
+                  <div class="drop-icon sy-animate-scale-in">
+                    <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                      <polyline points="17 8 12 3 7 8"/>
+                      <line x1="12" y1="3" x2="12" y2="15"/>
+                    </svg>
+                  </div>
+                  <h3 class="drop-title">Drop audio or video here</h3>
+                  <p class="drop-subtitle">or click to browse</p>
+                  <p class="drop-hint">MP3, WAV, FLAC, MP4, MKV, MOV, AVI · Max: 500MB</p>
+                  <input type="file" id="fileInput" class="sy-hidden" accept="audio/*,video/*" aria-label="Select audio or video file">
+                </div>
+                <div class="file-info-card sy-hidden" id="fileInfoCard">
+                  <div class="file-info-header">
+                    <div class="file-type-badge" id="fileTypeBadge"></div>
+                    <div class="file-details">
+                      <h3 class="file-name" id="fileName"></h3>
+                      <div class="file-meta" id="fileMeta"></div>
+                    </div>
+                    <button class="sy-btn sy-btn-ghost sy-btn-sm sy-btn-icon" onclick="removeFile()" aria-label="Remove file">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 6l12 12M6 18L18 6"/></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="outputFolder">Save to</label>
+              <div class="sy-input-group">
+                <input type="text" id="outputFolder" class="sy-input" placeholder="Select output folder..." readonly aria-label="Output folder">
+                <button class="sy-btn sy-btn-secondary sy-btn-sm" onclick="selectFolder()" aria-label="Browse folder">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+      <div class="form-group">
+        <label class="form-label">Stems to Extract</label>
+        <div class="stem-cards" role="group" aria-label="Select stems to extract">
+          
+          <label class="stem-card" data-stem="vocals">
+            <input type="checkbox" value="vocals" checked>
+            <div class="stem-card-visual">
+              <div class="stem-icon-wrapper">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+              </div>
+              <div class="stem-waveform" aria-hidden="true">
+                <span style="--h: 40%"></span>
+                <span style="--h: 70%"></span>
+                <span style="--h: 50%"></span>
+                <span style="--h: 80%"></span>
+                <span style="--h: 30%"></span>
+                <span style="--h: 60%"></span>
+              </div>
+            </div>
+            <div class="stem-card-info">
+              <span class="stem-name">Vocals</span>
+              <span class="stem-desc">Lead & backing vocals</span>
+            </div>
+            <div class="stem-card-check"></div>
+          </label>
+
+          <label class="stem-card" data-stem="drums">
+            <input type="checkbox" value="drums" checked>
+            <div class="stem-card-visual">
+              <div class="stem-icon-wrapper">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+              </div>
+              <div class="stem-waveform" aria-hidden="true">
+                <span style="--h: 90%"></span>
+                <span style="--h: 20%"></span>
+                <span style="--h: 95%"></span>
+                <span style="--h: 15%"></span>
+                <span style="--h: 85%"></span>
+                <span style="--h: 25%"></span>
+              </div>
+            </div>
+            <div class="stem-card-info">
+              <span class="stem-name">Drums</span>
+              <span class="stem-desc">Kick, snare, hi-hats</span>
+            </div>
+            <div class="stem-card-check"></div>
+          </label>
+
+          <label class="stem-card" data-stem="bass">
+            <input type="checkbox" value="bass" checked>
+            <div class="stem-card-visual">
+              <div class="stem-icon-wrapper">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 13a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6Z"/><path d="M2 13v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6"/><line x1="6" y1="13" x2="6" y2="19"/><line x1="18" y1="13" x2="18" y2="19"/></svg>
+              </div>
+              <div class="stem-waveform" aria-hidden="true">
+                <span style="--h: 30%"></span>
+                <span style="--h: 60%"></span>
+                <span style="--h: 40%"></span>
+                <span style="--h: 70%"></span>
+                <span style="--h: 50%"></span>
+                <span style="--h: 80%"></span>
+              </div>
+            </div>
+            <div class="stem-card-info">
+              <span class="stem-name">Bass</span>
+              <span class="stem-desc">Bass guitar, synth bass</span>
+            </div>
+            <div class="stem-card-check"></div>
+          </label>
+
+          <label class="stem-card" data-stem="other">
+            <input type="checkbox" value="other" checked>
+            <div class="stem-card-visual">
+              <div class="stem-icon-wrapper">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+              </div>
+              <div class="stem-waveform" aria-hidden="true">
+                <span style="--h: 55%"></span>
+                <span style="--h: 35%"></span>
+                <span style="--h: 65%"></span>
+                <span style="--h: 45%"></span>
+                <span style="--h: 75%"></span>
+                <span style="--h: 25%"></span>
+              </div>
+            </div>
+            <div class="stem-card-info">
+              <span class="stem-name">Other</span>
+              <span class="stem-desc">Piano, guitar, synths</span>
+            </div>
+            <div class="stem-card-check"></div>
+          </label>
+
+          <label class="stem-card" data-stem="instrumental">
+            <input type="checkbox" value="instrumental">
+            <div class="stem-card-visual">
+              <div class="stem-icon-wrapper">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+              </div>
+              <div class="stem-waveform" aria-hidden="true">
+                <span style="--h: 60%"></span>
+                <span style="--h: 40%"></span>
+                <span style="--h: 70%"></span>
+                <span style="--h: 50%"></span>
+                <span style="--h: 80%"></span>
+                <span style="--h: 30%"></span>
+              </div>
+            </div>
+            <div class="stem-card-info">
+              <span class="stem-name">Instrumental</span>
+              <span class="stem-desc">Everything except vocals</span>
+            </div>
+            <div class="stem-card-check"></div>
+          </label>
+
+        </div>
+      </div>
+
+            <div class="form-group">
+              <label class="form-label" for="outputFormat">Output Format</label>
+              <select id="outputFormat" class="sy-select">
+                <option value="mp3" selected>MP3 (320 kbps)</option>
+                <option value="wav">WAV (Lossless)</option>
+                <option value="flac">FLAC (Lossless)</option>
+              </select>
+            </div>
+
+              <div class="form-group">
+                <label class="form-label" for="modelSelect">Separation Model</label>
+                <select id="modelSelect" class="sy-select">
+                  <option value="mdx_extra" selected>MDX-Net Extra (Fast, ~50MB model)</option>
+                  <option value="htdemucs">Demucs HTDemucs (Best Quality, ~400MB model)</option>
+                  <option value="htdemucs_ft">Demucs HTDemucs Fine-tuned</option>
+                  <option value="auto">Auto (Best Available)</option>
+                  <option value="ffmpeg">FFmpeg Basic (No AI, Fastest)</option>
+                </select>
+                <p class="form-hint" id="modelHint">MDX-Net Extra is fast and lightweight. Demucs HTDemucs downloads ~400MB on first run. FFmpeg is instant but basic quality.</p>
+              </div>
+
+              <div class="sy-panel sy-panel-sm first-run-notice sy-hidden" id="firstRunNotice" role="alert">
+                <svg class="sy-panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>
+                </svg>
+                <div class="first-run-content">
+                  <strong>First run notice:</strong> The selected model will download on first use. This may take several minutes depending on your connection. Subsequent runs will be much faster.
+                </div>
+              </div>
+
+            <div class="form-actions">
+              <button class="sy-btn sy-btn-primary sy-btn-lg" onclick="startExtraction()" id="startBtn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="5 3 19 12 5 21 5 3"/>
+                </svg>
+                <span>Extract Stems</span>
+              </button>
+              <button class="sy-btn sy-btn-secondary sy-btn-lg sy-hidden" onclick="cancelExtraction()" id="cancelBtn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 6l12 12M6 18L18 6"/></svg>
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="queue-panel">
+          <div class="sy-card sy-glass queue-card">
+            <div class="card-header">
+              <h2 class="card-title">Progress</h2>
+            </div>
+            <div class="progress-area" id="progressArea">
+              <div class="sy-empty sy-animate-fade-up" id="progressEmpty">
+                <div class="sy-empty-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+                </div>
+                <h3 class="sy-empty-title">Ready to extract</h3>
+                <p class="sy-empty-message">Select a file, choose stems, and click Extract Stems</p>
+              </div>
+
+              <div class="job-card sy-hidden sy-animate-slide-right" id="jobCard" role="region" aria-label="Extraction progress">
+                <div class="job-header">
+                  <span class="job-title" id="jobTitle"></span>
+                  <span class="job-status" id="jobStatus">Initializing...</span>
+                </div>
+                <div class="job-phase" id="jobPhase">
+                  <div class="phase-steps" role="list" aria-label="Extraction phases">
+                    <div class="phase-step" data-phase="init" role="listitem">
+                      <span class="phase-indicator"></span>
+                      <span class="phase-label">Initializing</span>
+                    </div>
+                    <div class="phase-step" data-phase="model" role="listitem">
+                      <span class="phase-indicator"></span>
+                      <span class="phase-label">Loading Model</span>
+                    </div>
+                    <div class="phase-step" data-phase="separate" role="listitem">
+                      <span class="phase-indicator"></span>
+                      <span class="phase-label">Separating</span>
+                    </div>
+                    <div class="phase-step" data-phase="finalize" role="listitem">
+                      <span class="phase-indicator"></span>
+                      <span class="phase-label">Finalizing</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="job-progress">
+                  <div class="sy-progress" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+                    <div class="sy-progress-bar" id="jobProgressBar" style="width: 0%"></div>
+                  </div>
+                  <div class="progress-meta">
+                    <span id="progressPercent">0%</span>
+                    <span id="progressEta" class="sy-hidden"></span>
+                  </div>
+                </div>
+                <div class="job-log" id="jobLog" aria-live="polite"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sy-card sy-glass result-card sy-hidden sy-animate-fade-up" id="resultCard" role="region" aria-label="Extraction results">
+            <div class="card-header">
+              <h2 class="card-title">Results</h2>
+            </div>
+            <div class="results-grid" id="resultsGrid"></div>
+            <div class="result-actions">
+              <button class="sy-btn sy-btn-secondary" onclick="openOutputFolder()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                Open Output Folder
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer" role="contentinfo">
+    <div class="sy-container">
+      <p>&copy; 2026 SUYOKA SOFTWARE. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="../../_shared/components.js"></script>
+  <script src="../../_shared/conversion-matrix.js"></script>
+  <script src="license-manager.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

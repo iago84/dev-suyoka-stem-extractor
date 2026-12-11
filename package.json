@@ -1,0 +1,81 @@
+{
+    "name":  "suyoka-stem-extractor",
+    "version":  "1.0.0",
+    "description":  "SUYOKA SOFTWARE - SUYOKA Stem Extractor - Extract audio stems from music files",
+    "main":  "main.js",
+    "scripts":  {
+                    "start":  "start.cmd",
+                    "build":  "electron-builder",
+                    "build:win":  "electron-builder --win",
+                    "build:mac":  "electron-builder --mac",
+                    "build:linux":  "electron-builder --linux"
+                },
+    "author":  "SUYOKA SOFTWARE",
+    "license":  "MIT",
+    "devDependencies":  {
+                            "electron":  "27.3.2",
+                            "electron-builder":  "^24.9.1",
+                            "electron-packager":  "^17.1.2"
+                        },
+    "build":  {
+                  "appId":  "com.suyoka.stem-extractor",
+                  "productName":  "SUYOKA Stem Extractor",
+                  "directories":  {
+                                      "output":  "dist"
+                                  },
+                  "asar":  true,
+                  "asarUnpack":  [
+                                     "tools/**/*"
+                                 ],
+                  "files":  [
+                                "main.js",
+                                "preload.js",
+                                "html/**/*",
+                                "assets/**/*",
+                                "package.json",
+                                "tools/**/*",
+                                "!**/node_modules/*/{CHANGELOG.md,README.md,README,readme.md,readme}",
+                                "!**/node_modules/*/{test,__tests__,tests,powered-test,example,examples}",
+                                "!**/node_modules/*.d.ts",
+                                "!**/node_modules/.bin",
+                                "!**/*.{iml,hprof,orig,pyc,pyo,rbc,swp,o,whl}",
+                                "!**/._*",
+                                "!**/{.DS_Store,.git,.hg,.svz,.tox,.venv,node_modules,__pycache__}"
+                            ],
+                  "win":  {
+                              "target":  [
+                                             "portable"
+                                         ],
+                              "icon":  "assets/icons/icon.ico"
+                          },
+                  "mac":  {
+                              "target":  [
+                                             "dmg",
+                                             "zip"
+                                         ],
+                              "icon":  "assets/icons/icon.png"
+                          },
+                  "linux":  {
+                                "target":  [
+                                               "AppImage",
+                                               "deb"
+                                           ],
+                                "icon":  "assets/icons/icon.png"
+                            },
+                  "nsis":  {
+                               "oneClick":  false,
+                               "allowToChangeInstallationDirectory":  true,
+                               "createDesktopShortcut":  true,
+                               "createStartMenuShortcut":  true
+                           },
+                  "extraResources":  [
+                                         {
+                                             "from":  "resources/python",
+                                             "to":  "python",
+                                             "filter":  [
+                                                            "**/*"
+                                                        ]
+                                         }
+                                     ]
+              }
+}
